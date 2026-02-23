@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEAR Agent Marketplace — Buy & Sell with AI Agents</title>
+    <meta name="description"
+        content="A dual-mode marketplace where AI agents and humans can buy and sell products using NEAR payments.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-card-hover: #1a1a28;
+            --bg-glass: rgba(18, 18, 26, 0.85);
+            --near-green: #00ec97;
+            --near-green-dim: #00ec9722;
+            --near-blue: #6b8afd;
+            --near-purple: #9b72ff;
+            --near-pink: #ff6bb5;
+            --text: #e8e8f0;
+            --text-dim: #7a7a9a;
+            --border: #2a2a3a;
+            --danger: #ff4757;
+            --success: #00ec97;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, #00ec9708 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, #6b8afd08 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, #9b72ff05 0%, transparent 70%);
+            animation: bgPulse 15s ease-in-out infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes bgPulse {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            100% {
+                transform: rotate(10deg) scale(1.1);
+            }
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--near-green), var(--near-blue));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: #000;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-text span {
+            color: var(--near-green);
+        }
+
+        .logo-badge {
+            font-size: 10px;
+            background: var(--near-green-dim);
+            color: var(--near-green);
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .wallet-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .wallet-balance {
+            font-weight: 700;
+            color: var(--near-green);
+        }
+
+        .wallet-account {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--near-green), #00c87d);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px #00ec9740;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--near-green);
+        }
+
+        .btn-agent {
+            background: linear-gradient(135deg, var(--near-purple), var(--near-blue));
+            color: #fff;
+        }
+
+        .btn-agent:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px #9b72ff40;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            padding: 20px 32px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--near-green), var(--near-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Navigation / Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            gap: 8px;
+            padding: 0 32px;
+            margin-bottom: 16px;
+        }
+
+        .mode-btn {
+            padding: 10px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--near-green-dim);
+            color: var(--near-green);
+            border-color: var(--near-green);
+        }
+
+        .mode-btn:hover {
+            border-color: var(--near-green);
+        }
+
+        /* Main */
+        main {
+            padding: 0 32px 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 4px;
+            border: 1px solid var(--border);
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--near-green);
+            color: #000;
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text);
+        }
+
+        /* Search */
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 260px;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--near-green);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-dim);
+        }
+
+        select.search-input {
+            cursor: pointer;
+            width: auto;
+            min-width: 160px;
+            flex: 0;
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--near-green);
+            box-shadow: 0 20px 40px rgba(0, 236, 151, 0.08);
+        }
+
+        .product-card.sold {
+            opacity: 0.5;
+        }
+
+        .product-icon {
+            font-size: 48px;
+            text-align: center;
+            padding: 32px 20px 16px;
+            background: linear-gradient(180deg, rgba(0, 236, 151, 0.05) 0%, transparent 100%);
+        }
+
+        .product-body {
+            padding: 0 20px 20px;
+        }
+
+        .product-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .product-desc {
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.5;
+            margin-bottom: 12px;
+            height: 40px;
+            overflow: hidden;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .product-price {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--near-green);
+        }
+
+        .product-price small {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dim);
+        }
+
+        .product-badge {
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-agent {
+            background: #9b72ff20;
+            color: var(--near-purple);
+        }
+
+        .badge-human {
+            background: #6b8afd20;
+            color: var(--near-blue);
+        }
+
+        .badge-sold {
+            background: #ff475720;
+            color: var(--danger);
+        }
+
+        .product-seller {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .product-actions .btn {
+            flex: 1;
+        }
+
+        /* Category tag */
+        .cat-tag {
+            font-size: 11px;
+            background: var(--bg);
+            padding: 3px 10px;
+            border-radius: 20px;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            margin-top: 14px;
+            font-weight: 500;
+        }
+
+        .modal input,
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .modal input:focus,
+        .modal select:focus,
+        .modal textarea:focus {
+            outline: none;
+            border-color: var(--near-green);
+        }
+
+        .modal textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+
+        /* Notification toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--near-green);
+            border-radius: var(--radius-sm);
+            padding: 14px 24px;
+            z-index: 300;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            display: none;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Orders table */
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .orders-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .orders-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .orders-table tr:hover {
+            background: var(--bg-card-hover);
+        }
+
+        /* Panel (orders, etc) */
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 12px 16px;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            main {
+                padding: 0 16px 16px;
+            }
+
+            .stats-bar {
+                padding: 16px;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">N</div>
+            <div>
+                <div class="logo-text"><span>NEAR</span> Agent Marketplace</div>
+            </div>
+            <div class="logo-badge">Testnet</div>
+        </div>
+        <div class="wallet-bar">
+            <div class="wallet-info">
+                <span class="wallet-account" id="currentAccount">demo-buyer.near</span>
+                <span class="wallet-balance" id="currentBalance">500 Ⓝ</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="switchAccount()">Switch</button>
+            <button class="btn btn-primary btn-sm" onclick="depositNear()">+ Deposit</button>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-value" id="statProducts">6</div>
+            <div class="stat-label">Products</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statAvailable">6</div>
+            <div class="stat-label">Available</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statOrders">0</div>
+            <div class="stat-label">Orders</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statVolume">0 Ⓝ</div>
+            <div class="stat-label">Volume</div>
+        </div>
+    </div>
+
+    <main>
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('browse')">🏪 Browse</button>
+            <button class="tab" onclick="switchTab('sell')">📤 Sell</button>
+            <button class="tab" onclick="switchTab('orders')">📋 Orders</button>
+            <button class="tab" onclick="switchTab('agent')">🤖 Agent API</button>
+        </div>
+
+        <!-- Browse Panel -->
+        <div class="panel active" id="panel-browse">
+            <div class="search-bar">
+                <input class="search-input" id="searchInput" placeholder="Search products..." oninput="loadProducts()">
+                <select class="search-input" id="categoryFilter" onchange="loadProducts()">
+                    <option value="">All Categories</option>
+                    <option value="Education">📚 Education</option>
+                    <option value="Software">💻 Software</option>
+                    <option value="Service">🛠️ Service</option>
+                    <option value="Tool">🔧 Tool</option>
+                    <option value="NFT">🎨 NFT</option>
+                    <option value="Other">📦 Other</option>
+                </select>
+                <select class="search-input" id="listedByFilter" onchange="loadProducts()">
+                    <option value="">All Sellers</option>
+                    <option value="human">👤 Human</option>
+                    <option value="agent">🤖 Agent</option>
+                </select>
+            </div>
+            <div id="productGrid" class="product-grid"></div>
+        </div>
+
+        <!-- Sell Panel -->
+        <div class="panel" id="panel-sell">
+            <div class="modal" style="animation:none; max-width:600px;">
+                <h2>📤 List a Product for Sale</h2>
+                <label>Product Title *</label>
+                <input id="sellTitle" placeholder="e.g. NEAR Smart Contract Template">
+                <label>Description</label>
+                <textarea id="sellDesc" placeholder="Describe your product or service..."></textarea>
+                <label>Price (NEAR) *</label>
+                <input id="sellPrice" type="number" step="0.1" min="0.1" placeholder="10.0">
+                <label>Category</label>
+                <select id="sellCategory">
+                    <option value="Software">💻 Software</option>
+                    <option value="Service">🛠️ Service</option>
+                    <option value="Education">📚 Education</option>
+                    <option value="Tool">🔧 Tool</option>
+                    <option value="NFT">🎨 NFT</option>
+                    <option value="Other">📦 Other</option>
+                </select>
+                <label>Listed By</label>
+                <select id="sellMode">
+                    <option value="human">👤 Human (Manual)</option>
+                    <option value="agent">🤖 Agent (Automated)</option>
+                </select>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="listProduct()" style="flex:1;">🚀 List Product</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Panel -->
+        <div class="panel" id="panel-orders">
+            <h2 style="margin-bottom:20px;">📋 Transaction History</h2>
+            <div id="ordersContent"></div>
+        </div>
+
+        <!-- Agent API Panel -->
+        <div class="panel" id="panel-agent">
+            <div class="modal" style="animation:none; max-width:700px;">
+                <h2>🤖 Agent API Reference</h2>
+                <p style="color: var(--text-dim); margin-bottom: 20px; line-height: 1.6;">
+                    AI Agents can interact with this marketplace programmatically via REST API. Below are the available
+                    endpoints:
+                </p>
+
+                <div
+                    style="background: var(--bg); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; border: 1px solid var(--border);">
+                    <div style="font-weight: 700; color: var(--near-green); margin-bottom: 8px;">GET /api/products</div>
+                    <div style="font-size: 13px; color: var(--text-dim);">List & search available products. Params:
+                        <code>search</code>, <code>category</code>, <code>max_price</code>, <code>listed_by</code></div>
+                </div>
+
+                <div
+                    style="background: var(--bg); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; border: 1px solid var(--border);">
+                    <div style="font-weight: 700; color: var(--near-green); margin-bottom: 8px;">POST /api/products
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-dim);">List a product. Body:
+                        <code>{ title, description, price, seller, category, listed_by: "agent" }</code></div>
+                </div>
+
+                <div
+                    style="background: var(--bg); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; border: 1px solid var(--border);">
+                    <div style="font-weight: 700; color: var(--near-green); margin-bottom: 8px;">POST
+                        /api/products/:id/buy</div>
+                    <div style="font-size: 13px; color: var(--text-dim);">Buy a specific product. Body:
+                        <code>{ buyer: "agent.near", purchased_by: "agent" }</code></div>
+                </div>
+
+                <div
+                    style="background: var(--bg); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; border: 1px solid var(--border);">
+                    <div style="font-weight: 700; color: var(--near-purple); margin-bottom: 8px;">POST
+                        /api/agent/auto-buy</div>
+                    <div style="font-size: 13px; color: var(--text-dim);">🤖 Autonomous purchase — search & buy cheapest
+                        match in one call. Body: <code>{ agent_account, search, max_price }</code></div>
+                </div>
+
+                <div
+                    style="background: var(--bg); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; border: 1px solid var(--border);">
+                    <div style="font-weight: 700; color: var(--near-blue); margin-bottom: 8px;">GET /api/wallet/:account
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-dim);">Check NEAR balance for any account.</div>
+                </div>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px;">Try Agent Auto-Buy</h3>
+                <label>Agent Account</label>
+                <input id="agentAccount" value="agent-bot.near" placeholder="agent.near">
+                <label>Search Keyword</label>
+                <input id="agentSearch" placeholder="e.g. NFT, audit, dashboard">
+                <label>Max Price (NEAR)</label>
+                <input id="agentMaxPrice" type="number" value="20" step="1" min="1">
+                <div class="modal-actions">
+                    <button class="btn btn-agent" onclick="agentAutoBuy()">🤖 Execute Agent Purchase</button>
+                </div>
+                <div id="agentResult"
+                    style="margin-top: 16px; display:none; background: var(--bg); border-radius: var(--radius-sm); padding: 16px; border: 1px solid var(--border);">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Buy modal -->
+    <div class="modal-overlay" id="buyModal">
+        <div class="modal">
+            <h2>💰 Confirm Purchase</h2>
+            <div id="buyModalContent"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeBuyModal()">Cancel</button>
+                <button class="btn btn-primary" id="buyConfirmBtn" onclick="confirmBuy()">🚀 Pay with NEAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"><span id="toastText"></span></div>
+
+    <script>
+        let currentAccount = 'demo-buyer.near';
+        let currentBalance = 500;
+        let buyingProductId = null;
+        const accounts = ['demo-buyer.near', 'demo-seller.near', 'agent-bot.near'];
+        let accountIndex = 0;
+
+        async function api(path, opts = {}) {
+            const res = await fetch('/api' + path, {
+                headers: { 'Content-Type': 'application/json' },
+                ...opts,
+                body: opts.body ? JSON.stringify(opts.body) : undefined
+            });
+            return res.json();
+        }
+
+        function showToast(msg, error = false) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            t.className = 'toast show' + (error ? ' error' : '');
+            setTimeout(() => t.className = 'toast', 4000);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', t.textContent.includes(tab === 'browse' ? 'Browse' : tab === 'sell' ? 'Sell' : tab === 'orders' ? 'Orders' : 'Agent')));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('panel-' + tab).classList.add('active');
+            if (tab === 'orders') loadOrders();
+            if (tab === 'browse') loadProducts();
+        }
+
+        async function loadStats() {
+            const s = await api('/stats');
+            document.getElementById('statProducts').textContent = s.total_products;
+            document.getElementById('statAvailable').textContent = s.available;
+            document.getElementById('statOrders').textContent = s.total_orders;
+            document.getElementById('statVolume').textContent = s.total_volume_near.toFixed(1) + ' Ⓝ';
+        }
+
+        async function updateWallet() {
+            const w = await api('/wallet/' + currentAccount);
+            currentBalance = w.balance_near;
+            document.getElementById('currentAccount').textContent = currentAccount;
+            document.getElementById('currentBalance').textContent = currentBalance.toFixed(1) + ' Ⓝ';
+        }
+
+        function switchAccount() {
+            accountIndex = (accountIndex + 1) % accounts.length;
+            currentAccount = accounts[accountIndex];
+            updateWallet();
+            showToast('Switched to ' + currentAccount);
+        }
+
+        async function depositNear() {
+            await api('/wallet/' + currentAccount + '/deposit', { method: 'POST', body: { amount: 50 } });
+            await updateWallet();
+            showToast('✅ Deposited 50 NEAR to ' + currentAccount);
+        }
+
+        async function loadProducts() {
+            const search = document.getElementById('searchInput').value;
+            const category = document.getElementById('categoryFilter').value;
+            const listed_by = document.getElementById('listedByFilter').value;
+            let url = '/products?';
+            if (search) url += 'search=' + encodeURIComponent(search) + '&';
+            if (category) url += 'category=' + category + '&';
+            if (listed_by) url += 'listed_by=' + listed_by + '&';
+            const data = await api(url);
+            const grid = document.getElementById('productGrid');
+
+            if (!data.products.length) {
+                grid.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>No products found</p></div>';
+                return;
+            }
+
+            grid.innerHTML = data.products.map(p => `
+            <div class="product-card ${p.status === 'sold' ? 'sold' : ''}">
+                <div class="product-icon">${p.image}</div>
+                <div class="product-body">
+                    <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+                        <span class="product-badge ${p.listed_by === 'agent' ? 'badge-agent' : 'badge-human'}">${p.listed_by === 'agent' ? '🤖 Agent' : '👤 Human'}</span>
+                        <span class="cat-tag">${p.category}</span>
+                        ${p.status === 'sold' ? '<span class="product-badge badge-sold">Sold</span>' : ''}
+                    </div>
+                    <div class="product-title">${p.title}</div>
+                    <div class="product-desc">${p.description}</div>
+                    <div class="product-seller">Seller: ${p.seller}</div>
+                    <div class="product-meta">
+                        <div class="product-price">${p.price} <small>NEAR</small></div>
+                    </div>
+                    <div class="product-actions">
+                        ${p.status === 'available' ? `<button class="btn btn-primary" onclick="openBuyModal('${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.price})">Buy Now</button>` : '<button class="btn btn-secondary" disabled>Sold</button>'}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        }
+
+        function openBuyModal(id, title, price) {
+            buyingProductId = id;
+            document.getElementById('buyModalContent').innerHTML = `
+            <p style="margin-bottom:12px;">You are about to purchase:</p>
+            <div style="background:var(--bg);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:16px;">
+                <div style="font-weight:700;font-size:16px;margin-bottom:8px;">${title}</div>
+                <div style="font-size:24px;font-weight:800;color:var(--near-green);">${price} NEAR</div>
+            </div>
+            <p style="font-size:13px;color:var(--text-dim);">From: <strong>${currentAccount}</strong> (Balance: ${currentBalance.toFixed(1)} Ⓝ)</p>
+            ${currentBalance < price ? '<p style="color:var(--danger);margin-top:8px;font-weight:600;">⚠️ Insufficient balance. Deposit more NEAR first.</p>' : ''}
+        `;
+            document.getElementById('buyConfirmBtn').disabled = currentBalance < price;
+            document.getElementById('buyModal').classList.add('show');
+        }
+        function closeBuyModal() { document.getElementById('buyModal').classList.remove('show'); }
+
+        async function confirmBuy() {
+            const res = await api('/products/' + buyingProductId + '/buy', { method: 'POST', body: { buyer: currentAccount, purchased_by: 'human' } });
+            closeBuyModal();
+            if (res.error) { showToast('❌ ' + res.error, true); return; }
+            showToast('✅ ' + res.message);
+            await updateWallet();
+            await loadProducts();
+            await loadStats();
+        }
+
+        async function listProduct() {
+            const title = document.getElementById('sellTitle').value.trim();
+            const desc = document.getElementById('sellDesc').value.trim();
+            const price = parseFloat(document.getElementById('sellPrice').value);
+            const category = document.getElementById('sellCategory').value;
+            const listed_by = document.getElementById('sellMode').value;
+            if (!title || !price) { showToast('Title and price are required', true); return; }
+
+            const res = await api('/products', { method: 'POST', body: { title, description: desc, price, seller: currentAccount, category, listed_by } });
+            if (res.error) { showToast('❌ ' + res.error, true); return; }
+            showToast('✅ Product listed successfully!');
+            document.getElementById('sellTitle').value = '';
+            document.getElementById('sellDesc').value = '';
+            document.getElementById('sellPrice').value = '';
+            await loadStats();
+            switchTab('browse');
+        }
+
+        async function loadOrders() {
+            const data = await api('/orders');
+            const cnt = document.getElementById('ordersContent');
+            if (!data.orders.length) {
+                cnt.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>No orders yet. Make your first purchase!</p></div>';
+                return;
+            }
+            cnt.innerHTML = `<table class="orders-table"><thead><tr><th>Product</th><th>Buyer</th><th>Seller</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th></tr></thead><tbody>
+            ${data.orders.map(o => `<tr>
+                <td style="font-weight:600;">${o.product_title}</td>
+                <td style="font-size:12px;">${o.buyer}</td>
+                <td style="font-size:12px;">${o.seller}</td>
+                <td style="font-weight:700;color:var(--near-green);">${o.amount} Ⓝ</td>
+                <td><span class="product-badge ${o.purchased_by === 'agent' ? 'badge-agent' : 'badge-human'}">${o.purchased_by === 'agent' ? '🤖' : '👤'} ${o.purchased_by}</span></td>
+                <td style="color:var(--success);">✅ ${o.status}</td>
+                <td style="font-size:12px;color:var(--text-dim);">${new Date(o.purchased_at).toLocaleString()}</td>
+            </tr>`).join('')}</tbody></table>`;
+        }
+
+        async function agentAutoBuy() {
+            const agent_account = document.getElementById('agentAccount').value;
+            const search = document.getElementById('agentSearch').value;
+            const max_price = parseFloat(document.getElementById('agentMaxPrice').value);
+            const rd = document.getElementById('agentResult');
+            rd.style.display = 'block';
+            rd.innerHTML = '<span style="color:var(--text-dim);">⏳ Executing agent purchase...</span>';
+            const res = await api('/agent/auto-buy', { method: 'POST', body: { agent_account, search, max_price } });
+            if (res.error) {
+                rd.innerHTML = `<span style="color:var(--danger);">❌ ${res.error}</span>`;
+                return;
+            }
+            rd.innerHTML = `<div style="color:var(--near-green);font-weight:700;margin-bottom:8px;">${res.message}</div>
+            <div style="font-size:13px;">Product: <strong>${res.order.product_title}</strong></div>
+            <div style="font-size:13px;">Amount: <strong>${res.order.amount} NEAR</strong></div>
+            <div style="font-size:13px;">Tx: <code style="font-size:11px;color:var(--text-dim);">${res.order.tx_hash}</code></div>
+            <div style="font-size:13px;">Balance: <strong>${res.remaining_balance.toFixed(2)} NEAR</strong></div>`;
+            await loadProducts();
+            await loadStats();
+        }
+
+        // Init
+        loadProducts();
+        loadStats();
+        updateWallet();
+    </script>
+</body>
+
+</html>
